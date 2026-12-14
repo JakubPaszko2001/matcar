@@ -7,6 +7,10 @@
     "start": "next start",
     "test": "node scripts/check.mjs",
     "photos": "node scripts/photos.mjs",
+    "geo": "node scripts/geo.mjs",
+    "logos": "node scripts/logos.mjs",
+    "gallery": "node scripts/gallery.mjs",
+    "perf": "node scripts/perf.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

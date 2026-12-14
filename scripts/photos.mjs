@@ -40,8 +40,10 @@ async function softenBackdrop(source) {
 for (const [name, file] of Object.entries(photos)) {
   const source = sharp(`zdjecia/WhatsApp Image 2026-10-01 at ${file}.jpeg`).autoOrient();
   const photo = name === "scania" ? await softenBackdrop(source) : source;
-  const save = (source, suffix, width, quality) =>
-    source.clone().resize({ width, withoutEnlargement: true }).webp({ quality }).toFile(`${dir}/${name}${suffix}.webp`);
+  const save = async (source, suffix, width, quality) => {
+    await source.clone().resize({ width, withoutEnlargement: true }).webp({ quality }).toFile(`${dir}/${name}${suffix}.webp`);
+    await source.clone().resize({ width, withoutEnlargement: true }).avif({ quality: 50, effort: 3 }).toFile(`${dir}/${name}${suffix}.avif`);
+  };
   if (name !== "flota") await save(photo, "", 1600, name === "scania" ? 89 : 84);
   if (name === "scania") {
     await photo.clone().resize(1200, 630).jpeg({ quality: 86, mozjpeg: true }).toFile(`${dir}/matcar.jpg`);

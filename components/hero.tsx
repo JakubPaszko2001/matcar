@@ -28,7 +28,10 @@ export function Hero({ hero, children }: { hero: Dictionary["hero"]; children: R
       <div className="scenery">
         {frames.map(({ src, alt }, i) => (i === selected || i === display.visible || i === display.previous) && (
           <picture key={src} aria-hidden={i !== display.visible} className={i === display.visible ? "shown" : i === display.previous ? "previous" : ""}>
-            <source media="(max-width: 760px) and (orientation: portrait)" srcSet={`/images/${src}-mobile.webp`} />
+            <source media="(max-width: 760px) and (orientation: portrait)" type="image/avif" srcSet={`/images/${src}-mobile.avif`} />
+            <source media="(max-width: 760px) and (orientation: portrait)" type="image/webp" srcSet={`/images/${src}-mobile.webp`} />
+            <source type="image/avif" srcSet={`/images/${src}.avif`} />
+            <source type="image/webp" srcSet={`/images/${src}.webp`} />
             <img src={`/images/${src}.webp`} alt={alt} fetchPriority="high" width="1600" height="1200"
               onLoad={() => {
                 if (selected === i && display.visible !== i) setDisplay({ visible: i, previous: display.visible });

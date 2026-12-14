@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { setTimeout as wait } from "node:timers/promises";
 import { chromium } from "playwright-core";
 
 const base = "http://127.0.0.1:3079";
 const desktop = { width: 1240, height: 697 };
 const mobile = { width: 390, height: 844 };
+const galleryManifestText = await readFile("content/gallery.ts", "utf8");
+const galleryManifest = JSON.parse(galleryManifestText.slice(galleryManifestText.indexOf("= ") + 2).replace(/;\s*$/, ""));
 await mkdir(".preview", { recursive: true });
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 const server = spawn(process.execPath, [
@@ -72,11 +74,29 @@ try {
   }
   await crawler.close();
   assert.equal((await fetch(base + "/images/matcar.jpg")).status, 200);
+  const sectionOrder = await page.evaluate(() => [...document.querySelectorAll("main > section")].map(section => section.id));
+  assert(sectionOrder.indexOf("zaufanie") < sectionOrder.indexOf("realizacje"));
+  assert(sectionOrder.indexOf("zaufanie") < sectionOrder.indexOf("proces"));
+  assert(sectionOrder.indexOf("proces") < sectionOrder.indexOf("realizacje"));
+  assert.equal(await page.locator("#zaufanie").count(), 1);
+  assert.equal(await page.locator(".trust .stat").count(), 4);
+  assert.deepEqual(
+    (await page.locator(".trust .stat strong").allInnerTexts()).map(text => text.replace(/\s+/g, " ").trim()),
+    ["10+", "15 000+", "27", "2 mln+"],
+  );
+  assert.equal(await page.locator(".partners .sr-only li").count(), 4);
+  assert.equal(await page.locator(".marquee-group").first().locator("img").count(), 12);
+  assert.deepEqual(
+    await page.locator(".process-card h3").allInnerTexts(),
+    ["Zapytanie", "Wycena", "Odbiór", "Dostawa"],
+  );
+  assert.equal(await page.locator(".process-card .step-art svg").count(), 4);
+  assert.equal(await page.locator(".process-card p").count(), 4);
 
   for (const [width, height] of [[1240,697], [390,844], [320,568], [768,1024], [1440,900], [1920,1080]]) {
     await page.setViewportSize({ width, height });
     await page.evaluate(() => document.fonts.ready);
-    await page.locator("picture img").evaluate(img => img.decode());
+    await page.locator(".hero picture img").evaluate(img => img.decode());
     assert(await page.evaluate(() => document.documentElement.scrollWidth === window.innerWidth));
     await shot(width);
   }
@@ -85,7 +105,6 @@ try {
   await page.locator(".work-grid").scrollIntoViewIfNeeded();
   await page.locator(".tile img").evaluateAll(images => Promise.all(images.map(img => img.decode())));
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  await page.locator(".testimonial img").evaluate(img => img.decode());
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({path: ".preview/home-wide.png", fullPage: true});
   await page.setViewportSize(mobile);
@@ -103,20 +122,43 @@ try {
   await page.locator(".actions .secondary").click();
   await page.locator(".tile img").evaluateAll(images => Promise.all(images.map(img => img.decode())));
   await shot("gallery");
-  await page.locator(".expand-projects button").click();
-  assert.equal(await page.locator(".tile").count(), 6);
-  await page.locator(".expand-projects button").click();
   assert.equal(await page.locator(".tile").count(), 4);
-  await page.locator(".tile").first().click();
+  assert.equal(await page.locator(".gallery-modal-tile").count(), 0);
+  await page.locator(".expand-projects button").click();
+  await page.locator(".gallery-modal").waitFor();
+  assert.equal(await page.locator(".gallery-modal-tile").count(), galleryManifest.length);
+  assert.equal(await page.locator(".gallery-modal-tile picture source[type='image/avif']").count(), galleryManifest.length);
+  assert.equal(await page.locator(".gallery-modal-tile picture source[type='image/webp']").count(), galleryManifest.length);
+  assert.match(await page.locator(".gallery-modal-tile img").first().getAttribute("srcset"), /-480\.webp 480w/);
+  await shot("gallery-modal");
+  await page.locator(".gallery-modal-tile").first().click();
   await page.keyboard.press("ArrowRight");
-  const enlarged = page.locator("dialog figure > div:first-child img");
-  assert.equal(await enlarged.getAttribute("src"), "/images/salon.webp");
-  await page.locator(".filmstrip button").nth(2).click();
-  assert.equal(await enlarged.getAttribute("src"), "/images/audi.webp");
+  const enlarged = page.locator(".gallery-viewer-image img");
+  assert.equal(await enlarged.getAttribute("src"), `/galeria/${galleryManifest[1].src}-${galleryManifest[1].widths.at(-1)}.webp`);
+  await page.locator(".gallery-back").click();
+  await page.locator(".gallery-modal").waitFor();
+  await page.locator(".gallery-modal-tile").nth(2).click();
+  assert.equal(await page.locator(".gallery-viewer-image img").getAttribute("src"), `/galeria/${galleryManifest[2].src}-${galleryManifest[2].widths.at(-1)}.webp`);
+  await page.keyboard.press("Escape");
+  await page.locator(".tile").first().click();
+  assert.equal(await page.locator(".gallery-viewer-image img").getAttribute("src"), `/galeria/${galleryManifest[0].src}-${galleryManifest[0].widths.at(-1)}.webp`);
   await page.keyboard.press("Escape");
   await page.locator('header a[href="#o-firmie"]').click();
   await page.locator(".europe img").evaluate(img => img.decode());
   await shot("about");
+  await page.locator('.europe .country[aria-label="Niemcy"] path').click();
+  assert.match(await page.locator(".europe-info").innerText(), /Niemcy/);
+  assert.equal(await page.locator(".europe .route-active").count(), 1);
+  await page.locator('.europe .city[aria-label^="Monachium"] .city-dot').click();
+  assert.equal(await page.locator(".europe-cities button[aria-pressed=true]").innerText(), "Monachium");
+  await page.locator(".europe-choices button", { hasText: "Francja" }).click();
+  const france = await page.locator(".europe-info").innerText();
+  assert.match(france, /Francja/);
+  assert.match(france, /Paryż/);
+  assert.equal(await page.locator(".europe-cities button[aria-pressed=true]").innerText(), "Paryż");
+  await shot("map-france");
+  await page.locator(".europe-choices button", { hasText: "Włochy" }).click();
+  assert.match(await page.locator(".europe-info").innerText(), /Włochy/);
   await page.locator(".about a").click();
   await shot("offer");
   await page.locator("summary").first().click();
@@ -175,6 +217,45 @@ try {
   await page.reload({ waitUntil: "networkidle" });
   await page.locator(".actions .primary").click();
   await page.waitForFunction(() => document.querySelector("#kontakt").getBoundingClientRect().top < 120);
+  await page.locator(".europe").scrollIntoViewIfNeeded();
+  const mapDot = page.locator(".europe .route-dot").first();
+  const firstPosition = await mapDot.evaluate(element => getComputedStyle(element).offsetDistance);
+  let secondPosition = firstPosition;
+  for (let attempt = 0; attempt < 30 && secondPosition === firstPosition; attempt++) {
+    await page.waitForTimeout(100);
+    secondPosition = await mapDot.evaluate(element => getComputedStyle(element).offsetDistance);
+  }
+  assert.notEqual(firstPosition, secondPosition);
+  const marqueeTrack = page.locator(".marquee-track");
+  const firstTransform = await marqueeTrack.evaluate(element => getComputedStyle(element).transform);
+  let secondTransform = firstTransform;
+  for (let attempt = 0; attempt < 30 && secondTransform === firstTransform; attempt++) {
+    await page.waitForTimeout(100);
+    secondTransform = await marqueeTrack.evaluate(element => getComputedStyle(element).transform);
+  }
+  assert.notEqual(firstTransform, secondTransform);
+  const motionPage = await browser.newPage({ viewport: mobile, reducedMotion: "no-preference" });
+  await motionPage.goto(base + "/pl", { waitUntil: "networkidle" });
+  await motionPage.locator(".trust-stats").scrollIntoViewIfNeeded();
+  const initialStat = await motionPage.locator(".trust .stat strong").first().innerText();
+  await motionPage.waitForFunction(
+    previous => document.querySelector(".trust .stat strong")?.textContent?.trim() !== previous,
+    initialStat, { timeout: 4000 },
+  );
+  await motionPage.evaluate(() => window.scrollTo({
+    top: document.querySelector("#proces").getBoundingClientRect().top + window.scrollY - 700,
+    behavior: "instant",
+  }));
+  await motionPage.waitForTimeout(150);
+  const emptyLine = await motionPage.locator(".process-wrap").evaluate(el => Number(el.style.getPropertyValue("--process-progress")));
+  await motionPage.evaluate(() => window.scrollTo({
+    top: document.querySelector("#proces").getBoundingClientRect().top + window.scrollY - 300,
+    behavior: "instant",
+  }));
+  await motionPage.waitForTimeout(150);
+  const filledLine = await motionPage.locator(".process-wrap").evaluate(el => Number(el.style.getPropertyValue("--process-progress")));
+  assert(filledLine > emptyLine);
+  await motionPage.close();
   assert.deepEqual(errors, []);
   console.log("Matcar – OK");
 } finally {

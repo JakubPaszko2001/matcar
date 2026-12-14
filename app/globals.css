@@ -77,10 +77,6 @@ a, button { transition: color .2s, background-color .2s, border-color .2s, trans
     linear-gradient(90deg, #040c12 1%, #040c12fc 11%, #040c12db 23%, #040c12a1 43%, #040c1236 65%, transparent 89%),
     linear-gradient(180deg, #03121f44, transparent 30%, transparent 70%, #040c1299 97%, #040c12);
 }
-.intro > * { animation: enter .78s cubic-bezier(.2,.65,.2,1) backwards; }
-.intro > :nth-child(2) { animation-delay: .07s; }
-.intro > :nth-child(3) { animation-delay: .14s; }
-.intro > :nth-child(4) { animation-delay: .21s; }
 .hero-console { position: absolute; bottom: clamp(25px, 4.8svh, 72px); inset-inline: 0; display: flex; justify-content: space-between; align-items: center; }
 .frames, .frame-count, .discover { display: flex; align-items: center; }
 .discover { gap: 12px; text-transform: uppercase; font-size: 11px; letter-spacing: .16em; font-weight: 600; }
@@ -139,6 +135,7 @@ h1 { font-size: clamp(54px, 5.8vw, 104px); }
 .primary { background: #00c4eb; color: #041420; }
 .primary:hover { background: #02d2f6; transform: translateY(-2px); }
 .primary:hover svg { transform: translateX(3px); }
+.mast .pill.primary { color: #ffffff; }
 .actions .pill { min-width: 12.8em; }
 .mini { font-size: clamp(14px, 1.13vw, 20px); height: 2.55em; padding-inline: 1.25em; gap: .42em; }
 .mini svg { width: 1.06em; height: 1.06em; }

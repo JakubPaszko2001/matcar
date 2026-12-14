@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { ArrowRight, ChevronRight, ArrowLeft, ArrowUpRight } from "lucide-react";
 import { Header } from "@/components/header";
 import { Label } from "@/components/label";
@@ -9,6 +8,7 @@ import { StructuredData } from "@/components/structured-data";
 import { dictionary } from "@/content";
 import { Contact } from "@/components/contact";
 import { Blueprint } from "@/components/blueprint";
+import { GalleryImage } from "@/components/gallery-image";
 import { pageMetadata, pagePath, serviceKey, serviceKeys } from "@/content/pages";
 
 type Props = { params: Promise<{ lang: string; slug: string }> };
@@ -67,13 +67,13 @@ export default async function ServicePage({ params }: Props) {
             </a>
           </nav>
         </div>
-        <section className="paper block-pad">
+        <section className="guide-section block-pad">
           <div className="wrap guide">
             <div className="guide-title" data-reveal>
               <Label number="01">{t.guide}</Label>
               <h2>{service.heading}</h2>
               <a className="guide-photo" href={home + "#realizacje"} aria-label={t.photoLink}>
-                <Image src={`/images/${photo.src}-small.webp`} alt={photo.alt} unoptimized fill className="object-cover" />
+                <GalleryImage photo={photo} sizes="(max-width: 820px) 88vw, 480px" />
                 <span>{t.nav.realizacje}<ArrowUpRight size={21} /></span>
               </a>
             </div>

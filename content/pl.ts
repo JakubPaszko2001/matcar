@@ -1,3 +1,5 @@
+import { galleryPhotos } from "./gallery";
+
 export const pl = {
   meta: {
     title: "Międzynarodowy transport pojazdów | Matcar Białystok",
@@ -36,6 +38,88 @@ export const pl = {
     description: "Tu mieści się nasze biuro. Stąd planujemy przewozy dla klientów indywidualnych, salonów i firm w całej Unii Europejskiej.",
     detail: "Odbieramy pojedyncze auta i całe partie pojazdów. Zanim ruszymy w drogę, ustalamy z Tobą termin dostawy i dobieramy zestaw do ładunku.",
     more: "Zobacz ofertę",
+  },
+  map: {
+    label: "Mapa obsługiwanych kierunków",
+    hint: "Niemcy, Francja, Hiszpania i Włochy. Kliknij kraj lub miasto na mapie, aby zobaczyć szczegóły przewozów.",
+    directions: "Kierunki transportu",
+    cities: "Miasta",
+    origin: "Białystok",
+    countries: {
+      germany: {
+        name: "Niemcy",
+        description: "Przewozimy samochody osobowe, motocykle i jachty do Niemiec i z powrotem. Dobieramy lawetę lub autotransporter do liczby i wymiarów pojazdów.",
+        cities: [
+          { key: "berlin", name: "Berlin" },
+          { key: "munich", name: "Monachium" },
+        ],
+      },
+      france: {
+        name: "Francja",
+        description: "Organizujemy transport aut, motocykli i jachtów do Francji i z Francji. Podaj miejscowość odbioru, termin oraz informacje o pojeździe lub jednostce.",
+        cities: [
+          { key: "paris", name: "Paryż" },
+          { key: "lyon", name: "Lyon" },
+        ],
+      },
+      spain: {
+        name: "Hiszpania",
+        description: "Przewozimy pojazdy i jachty do Hiszpanii i z powrotem. Przy kilku samochodach wskaż modele, liczbę sztuk oraz adresy dostawy.",
+        cities: [
+          { key: "madrid", name: "Madryt" },
+          { key: "barcelona", name: "Barcelona" },
+        ],
+      },
+      italy: {
+        name: "Włochy",
+        description: "Realizujemy przewozy samochodów, motocykli i jachtów do Włoch i z Włoch. Jachty odbieramy również z marin, po ustaleniu warunków załadunku.",
+        cities: [
+          { key: "rome", name: "Rzym" },
+          { key: "milan", name: "Mediolan" },
+        ],
+      },
+    },
+  },
+  trust: {
+    label: "Zaufanie",
+    title: "Liczby, które",
+    accent: "mówią same za siebie.",
+    stats: [
+      { value: 10, suffix: "+", label: "Lat doświadczenia" },
+      { value: 15000, suffix: "+", label: "Przewiezionych pojazdów" },
+      { value: 27, suffix: "", label: "Obsługiwanych krajów" },
+      { value: 2, suffix: "\u00A0mln+", label: "Przejechanych kilometrów" },
+    ],
+    partnersLabel: "Nasi partnerzy",
+    partners: [
+      { src: "west-auto-hub.webp", alt: "West Auto Hub" },
+      { src: "ankaja.webp", alt: "Ankaja" },
+      { src: "adampol.webp", alt: "ADAMPOL S.A." },
+      { src: "rosso-logo.webp", alt: "Rosso" },
+    ],
+  },
+  process: {
+    label: "Jak działamy?",
+    title: "Od zapytania",
+    accent: "do dostawy.",
+    steps: [
+      {
+        title: "Zapytanie",
+        text: "Zadzwoń lub wyślij formularz. Podaj trasę, planowany termin i krótko opisz ładunek — markę, model, liczbę pojazdów lub wymiary jednostki.",
+      },
+      {
+        title: "Wycena",
+        text: "Sprawdzimy możliwość załadunku i dobierzemy zestaw do wielkości oraz liczby pojazdów. Ustalamy szczegóły, termin i koszt przewozu.",
+      },
+      {
+        title: "Odbiór",
+        text: "Ustalamy miejsce i godzinę odbioru, sprawdzamy stan pojazdu i bezpiecznie mocujemy go na lawecie lub autotransporterze.",
+      },
+      {
+        title: "Dostawa",
+        text: "Pojazd trafia pod wskazany adres w uzgodnionym terminie. Potwierdzamy przekazanie i zamykamy zlecenie.",
+      },
+    ],
   },
   offerTitle: "Co przewozimy?",
   servicesLabel: "Usługi transportowe",
@@ -144,20 +228,13 @@ export const pl = {
     accent: "z Matcar.",
     previous: "Poprzednie zdjęcie",
     next: "Następne zdjęcie",
-    more: "Więcej realizacji",
-    fewer: "Pokaż mniej",
+    more: "Zobacz wszystkie",
     enlarge: "Powiększ zdjęcie",
-    photos: [
-      { src: "lamborghini", title: "Samochody sportowe", alt: "Fioletowe Lamborghini przed autotransporterem Matcar" },
-      { src: "salon", title: "Odbiór z salonu", alt: "Zestaw Matcar z białymi samochodami przed salonem" },
-      { src: "audi", title: "Transport Audi R8", alt: "Żółte Audi R8 na lawecie" },
-      { src: "suv", title: "Transport SUV-ów", alt: "Dwupoziomowy autotransporter z SUV-ami" },
-      { src: "ferrari", title: "Przewóz aut premium", alt: "Sportowe samochody na górnym pokładzie lawety Matcar" },
-      { src: "highway", title: "Na autostradzie", alt: "Scania Matcar z załadowanymi autami na trasie" },
-    ],
+    allTitle: "Wszystkie realizacje",
+    allNote: "Kliknij zdjęcie, aby zobaczyć je w pełnym rozmiarze.",
+    back: "Wróć do listy zdjęć",
+    photos: galleryPhotos,
   },
-  reviews: "Opinie klientów",
-  review: { text: "Profesjonalna obsługa, bardzo dobrze wyposażone lawety, atrakcyjne ceny, jeszcze nie raz skorzystam z tej wypożyczalni. Polecam!", author: "Michał Czapla", alt: "Oświetlony zestaw Matcar z samochodami nocą" },
   contact: {
     title: "Dokąd",
     accent: "jedziemy?",

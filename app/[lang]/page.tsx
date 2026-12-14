@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { ArrowDown, ArrowRight, Play, Plus } from "lucide-react";
 import { Header } from "@/components/header";
 import { Hero } from "@/components/hero";
@@ -8,10 +7,13 @@ import { Vehicle } from "@/components/vehicle";
 import { Footer } from "@/components/footer";
 import { Gallery } from "@/components/gallery";
 import { Contact } from "@/components/contact";
+import { Trust } from "@/components/trust";
+import { Process } from "@/components/process";
 import { Reveals } from "@/components/animation";
 import { dictionary } from "@/content";
 import { pageMetadata, pagePath, serviceKeys } from "@/content/pages";
 import { StructuredData } from "@/components/structured-data";
+import { preload } from "react-dom";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
   return pageMetadata((await params).lang);
@@ -20,7 +22,13 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 export default async function Page({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   const t = dictionary(lang);
-  const { nav, hero, about, gallery, review } = t;
+  const { nav, hero, about, gallery } = t;
+  preload("/images/scania.avif", {
+    as: "image", type: "image/avif", fetchPriority: "high", media: "(min-width: 761px)",
+  });
+  preload("/images/scania-mobile.avif", {
+    as: "image", type: "image/avif", fetchPriority: "high", media: "(max-width: 760px) and (orientation: portrait)",
+  });
   return (
     <>
       <StructuredData lang={lang} />
@@ -48,11 +56,11 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
               <p className="body-copy mt-4">{about.detail}</p>
               <a className="text-link" href="#uslugi">{about.more}<ArrowDown size={18} /></a>
             </div>
-            <Europe />
+            <Europe content={t.map} />
           </div>
         </section>
 
-        <section id="uslugi" className="paper block-pad">
+        <section id="uslugi" className="services block-pad">
           <div className="wrap">
             <div data-reveal>
               <Label number="02">{t.servicesLabel}</Label>
@@ -76,24 +84,19 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
           </div>
         </section>
 
+        <Trust content={t.trust} lang={lang} />
+
+        <Process content={t.process} />
+
         <section id="realizacje" className="portfolio block-pad">
           <div className="wrap">
             <div data-reveal>
-              <Label number="03">{nav.realizacje}</Label>
+              <Label number="05">{nav.realizacje}</Label>
               <h2>{gallery.title} <span className="text-brand">{gallery.accent}</span></h2>
             </div>
             <Gallery gallery={gallery} close={t.close} />
           </div>
         </section>
-        <figure className="testimonial" aria-label={t.reviews}>
-          <Image src="/images/noc.webp" alt={review.alt} unoptimized fill className="object-cover" />
-          <div className="wrap" data-reveal>
-            <span className="quote-mark" aria-hidden="true">“</span>
-            <blockquote>{review.text}</blockquote>
-            <figcaption>{review.author}</figcaption>
-          </div>
-        </figure>
-
         <Contact lang={lang} />
       </main>
       <Footer lang={lang} />

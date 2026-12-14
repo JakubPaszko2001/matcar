@@ -15,7 +15,7 @@ export function Contact({ lang, current }: { lang: string; current?: ServiceKey 
     <section id="kontakt" className="contact block-pad">
       <div className="wrap contact-inner">
         <div data-reveal>
-          <Label number={current ? "02" : "04"}>{t.nav.kontakt}</Label>
+          <Label number={current ? "02" : "06"}>{t.nav.kontakt}</Label>
           <h2>{t.contact.title}<br /><span className="text-brand">{t.contact.accent}</span></h2>
           <p className="body-copy">{t.contact.description}</p>
           <address className="not-italic">
