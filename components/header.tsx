@@ -7,7 +7,7 @@ import { Logo } from "./logo";
 
 type Labels = Pick<Dictionary, "nav" | "menu" | "close" | "quote">;
 
-export function Header({ nav, menu, close, quote, home = "" }: Labels & { home?: string }) {
+export function Header({ nav, menu, close, quote, home = "", contact = "#kontakt" }: Labels & { home?: string; contact?: string }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("start");
   const [scrolled, setScrolled] = useState(false);
@@ -18,7 +18,8 @@ export function Header({ nav, menu, close, quote, home = "" }: Labels & { home?:
     function update() {
       setScrolled(window.scrollY > 30);
       if (home) {
-        setActive(document.getElementById("kontakt")!.getBoundingClientRect().top < window.innerHeight * .35 ? "kontakt" : "");
+        const contactSection = document.getElementById("kontakt");
+        setActive(contactSection && contactSection.getBoundingClientRect().top < window.innerHeight * .35 ? "kontakt" : "");
         return;
       }
       const bottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 3;
@@ -50,10 +51,10 @@ export function Header({ nav, menu, close, quote, home = "" }: Labels & { home?:
         <nav id="links" aria-label={menu} className="flex font-display">
           {Object.entries(nav).map(([id, label]) =>
             <a key={id} aria-current={active === id && (!home || id === "kontakt") ? "location" : undefined}
-              href={id === "kontakt" ? "#kontakt" : `${home}#${id}`}>{label}</a>
+              href={id === "kontakt" ? contact : `${home}#${id}`}>{label}</a>
           )}
         </nav>
-        <a href="#kontakt" className="pill primary mini"><Phone fill="currentColor" />{quote}</a>
+        <a href={contact} className="pill primary mini"><Phone fill="currentColor" />{quote}</a>
       </div>
     </header>
   );

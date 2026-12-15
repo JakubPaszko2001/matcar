@@ -11,7 +11,7 @@ import { Trust } from "@/components/trust";
 import { Process } from "@/components/process";
 import { Reveals } from "@/components/animation";
 import { dictionary } from "@/content";
-import { pageMetadata, pagePath, serviceKeys } from "@/content/pages";
+import { countryKeys, pageMetadata, pagePath, serviceKeys, type CountryKey } from "@/content/pages";
 import { StructuredData } from "@/components/structured-data";
 import { preload } from "react-dom";
 
@@ -23,6 +23,10 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
   const { lang } = await params;
   const t = dictionary(lang);
   const { nav, hero, about, gallery } = t;
+  const mapLinks = Object.fromEntries(countryKeys.map(country => [
+    country,
+    serviceKeys.map(key => ({ label: t.services[key].short, href: pagePath(lang, key, country) })),
+  ])) as Record<CountryKey, { label: string; href: string }[]>;
   preload("/images/scania.avif", {
     as: "image", type: "image/avif", fetchPriority: "high", media: "(min-width: 761px)",
   });
@@ -56,7 +60,7 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
               <p className="body-copy mt-4">{about.detail}</p>
               <a className="text-link" href="#uslugi">{about.more}<ArrowDown size={18} /></a>
             </div>
-            <Europe content={t.map} />
+            <Europe content={t.map} links={mapLinks} />
           </div>
         </section>
 

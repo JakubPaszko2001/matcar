@@ -111,6 +111,21 @@ h2 { font-size: clamp(52px, 6.25vw, 114px); line-height: .98; letter-spacing: -.
 }
 .europe-info button:hover { color: white; border-color: #00c8ef88; background: #00c8ef14; }
 .europe-info button[aria-pressed="true"] { color: #04131e; background: var(--color-brand); border-color: var(--color-brand); }
+.europe-routes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.europe-routes a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border: 1px solid #00c8ef55;
+  border-radius: 999px;
+  color: #c9d6de;
+  font: 16px/1 var(--font-display);
+  transition: color .2s, background-color .2s, border-color .2s;
+}
+.europe-routes a:hover { color: #04131e; background: var(--color-brand); border-color: var(--color-brand); }
+.europe-routes a svg { color: var(--color-brand); transition: transform .25s; }
+.europe-routes a:hover svg { color: inherit; transform: translate(2px, -2px); }
 .beacon { transform-box: fill-box; transform-origin: center; animation: beacon 2.8s ease-out infinite; }
 @keyframes trace { from { stroke-dashoffset: 1; } }
 @keyframes travel { from { offset-distance: 0%; } to { offset-distance: 100%; } }
@@ -322,6 +337,8 @@ form .note { color: #9cb0bb; }
 .footer-head, .footer-line { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding-block: 34px; }
 .footer-line { color: #a9bbc5; font-size: 13px; flex-wrap: wrap; }
 .footer-line a:hover { color: var(--color-brand); }
+.footer-legal { display: flex; flex-wrap: wrap; gap: 12px 22px; padding-bottom: 28px; color: #a9bbc5; font-size: 12px; }
+.footer-legal a:hover { color: var(--color-brand); }
 .signature { display: block; padding-block: 2.8vw; border-block: 1px solid #ffffff1c; }
 .signature .logo { width: 100%; opacity: .85; transition: opacity .45s; }
 .signature:hover .logo { opacity: 1; }
@@ -372,6 +389,38 @@ form .note { color: #9cb0bb; }
 .guide-step:last-child { padding-bottom: 0; }
 .guide-step h3 { margin-bottom: 12px; }
 .guide-step h3 span { position: absolute; left: 0; color: var(--accent); font-size: .65em; margin-top: .25em; }
+.direction-hero h1 span { display: inline; }
+.direction-cities { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 0; padding: 0; list-style: none; }
+.direction-cities li { padding: 8px 12px; border: 1px solid #ffffff26; border-radius: 999px; color: #dbe7ee; font: 400 clamp(15px, 1.15vw, 19px)/1 var(--font-display); }
+.direction-band { padding-block: clamp(34px, 4vw, 64px); border-top: 1px solid #ffffff14; background: #06131c; }
+.direction-band .wrap { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: clamp(28px, 4vw, 64px); }
+.direction-group { flex: 1 1 260px; }
+.direction-band-label { margin-bottom: 14px; color: #9eb2be; font: 700 clamp(14px, 1.05vw, 18px)/1.2 var(--font-accent); letter-spacing: .09em; text-transform: uppercase; }
+.direction-links { display: flex; flex-wrap: wrap; gap: 10px; }
+.direction-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 15px;
+  border: 1px solid #ffffff26;
+  border-radius: 999px;
+  color: #dbe7ee;
+  font: 400 clamp(16px, 1.3vw, 22px)/1 var(--font-display);
+  transition: color .25s, border-color .25s, background-color .25s;
+}
+.direction-links a:hover { color: var(--color-brand); border-color: var(--color-brand); background: #00c8ef12; }
+.direction-links a svg { color: var(--color-brand); transition: transform .25s; }
+.direction-links a:hover svg { transform: translate(2px, -2px); }
+.legal-page { background: #040c12; }
+.legal-wrap { max-width: 880px; }
+.legal-page .label { margin-bottom: 22px; }
+.legal-page h1 { font-size: clamp(46px, 5vw, 84px); line-height: .98; margin-bottom: .25em; }
+.legal-updated { color: #8ea3af; font-size: 13px; margin-bottom: 28px; }
+.legal-intro { font-size: clamp(16px, 1.2vw, 20px); margin-bottom: 38px; }
+.legal-section { border-top: 1px solid #ffffff1f; padding-block: 26px; }
+.legal-section h2 { font-size: clamp(26px, 2.4vw, 40px); line-height: 1.05; margin-bottom: 14px; }
+.legal-section p + p { margin-top: 12px; }
+.legal-section .body-copy { max-width: 46em; }
 .guide-photo { display: block; aspect-ratio: 1.55; position: relative; overflow: hidden; border-radius: 5px; }
 .guide-photo img { transition: transform .7s; }
 .guide-photo:hover img { transform: scale(1.05); }

@@ -39,9 +39,15 @@ try {
   const crawler = await browser.newPage({ javaScriptEnabled: false, viewport: mobile, reducedMotion: "reduce" });
   const titles = new Set();
   const descriptions = new Set();
-  const services = await page.locator("footer nav a").evaluateAll(links => links.map(link => link.pathname));
+  const services = await page.locator(".footer-head nav a").evaluateAll(links => links.map(link => link.pathname));
   assert.equal(services.length, 3);
-  for (const path of ["/pl", ...services]) {
+  const legalPaths = await page.locator(".footer-legal a").evaluateAll(links => links.map(link => link.pathname));
+  assert.equal(legalPaths.length, 4);
+  const directionPaths = services.flatMap(service =>
+    ["niemcy", "francja", "hiszpania", "wlochy"].map(country => `${service}/${country}`)
+  );
+  assert.equal((await fetch(base + "/pl/transport-samochodow/nieznany")).status, 404);
+  for (const path of ["/pl", ...services, ...directionPaths, ...legalPaths]) {
     const url = "https://matcar.eu" + path;
     assert(sitemap.includes(`<loc>${url}</loc>`));
     assert.equal((await crawler.goto(base + path)).status(), 200);
@@ -58,17 +64,33 @@ try {
     assert(title && description && !titles.has(title) && !descriptions.has(description));
     titles.add(title);
     descriptions.add(description);
-    const graph = JSON.parse(await crawler.locator('script[type="application/ld+json"]').textContent())["@graph"];
-    assert(graph.some(node => node["@type"] === "Organization" && node.name === "Matcar"));
-    assert(graph.some(node => node["@type"] === "WebPage" && node.url === url));
-    if (path !== "/pl") {
+    const isLegal = legalPaths.includes(path);
+    let graph;
+    if (!isLegal) {
+      graph = JSON.parse(await crawler.locator('script[type="application/ld+json"]').textContent())["@graph"];
+      assert(graph.some(node => node["@type"] === "Organization" && node.name === "Matcar"));
+      assert(graph.some(node => node["@type"] === "WebPage" && node.url === url));
+    }
+    if (path !== "/pl" && !isLegal) {
       assert(graph.some(node => node["@type"] === "Service" && node.url === url));
       assert(graph.some(node => node["@type"] === "BreadcrumbList"));
       assert.equal(await crawler.locator("main a.primary").first().getAttribute("href"), "#kontakt");
       assert.equal(await crawler.locator("#kontakt form").count(), 1);
-      await crawler.locator(".guide-photo img").evaluate(img => img.decode());
+      if (directionPaths.includes(path)) {
+        assert(graph.some(node => node["@type"] === "FAQPage"));
+        assert.equal(await crawler.locator(".direction-cities li").count(), 2);
+        assert((await crawler.locator(".direction-links a").count()) >= 5);
+      } else {
+        assert.equal(await crawler.locator(".direction-band .direction-links a").count(), 4);
+        await crawler.locator(".guide-photo img").evaluate(img => img.decode());
+      }
       assert(await crawler.evaluate(() => document.documentElement.scrollWidth === window.innerWidth));
-      await crawler.screenshot({ path: `.preview/${path.split("/").at(-1)}.png`, fullPage: true });
+      await crawler.screenshot({ path: `.preview/${path.split("/").slice(-1)[0]}.png`, fullPage: true });
+    }
+    if (isLegal) {
+      assert((await crawler.locator(".legal-section").count()) > 0);
+      assert.equal(await crawler.locator(".footer-legal a").count(), 4);
+      assert(await crawler.evaluate(() => document.documentElement.scrollWidth === window.innerWidth));
     }
     console.log("SEO OK", path);
   }
@@ -149,6 +171,8 @@ try {
   await page.locator('.europe .country[aria-label="Niemcy"] path').click();
   assert.match(await page.locator(".europe-info").innerText(), /Niemcy/);
   assert.equal(await page.locator(".europe .route-active").count(), 1);
+  assert.equal(await page.locator(".europe-routes a").count(), 3);
+  assert.equal(await page.locator(".europe-routes a").first().getAttribute("href"), "/pl/transport-samochodow/niemcy");
   await page.locator('.europe .city[aria-label^="Monachium"] .city-dot').click();
   assert.equal(await page.locator(".europe-cities button[aria-pressed=true]").innerText(), "Monachium");
   await page.locator(".europe-choices button", { hasText: "Francja" }).click();
@@ -159,7 +183,7 @@ try {
   await shot("map-france");
   await page.locator(".europe-choices button", { hasText: "Włochy" }).click();
   assert.match(await page.locator(".europe-info").innerText(), /Włochy/);
-  await page.locator(".about a").click();
+  await page.locator(".about .text-link").click();
   await shot("offer");
   await page.locator("summary").first().click();
   await page.locator("details[open] a").click();

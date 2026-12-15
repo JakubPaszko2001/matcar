@@ -9,16 +9,11 @@ import { dictionary } from "@/content";
 import { Contact } from "@/components/contact";
 import { Blueprint } from "@/components/blueprint";
 import { GalleryImage } from "@/components/gallery-image";
-import { pageMetadata, pagePath, serviceKey, serviceKeys } from "@/content/pages";
+import { countryKeys, pageMetadata, pagePath, serviceKey, serviceKeys } from "@/content/pages";
 
 type Props = { params: Promise<{ lang: string; slug: string }> };
 
 export const dynamicParams = false;
-
-export function generateStaticParams({ params }: { params: { lang: string } }) {
-  const { services } = dictionary(params.lang);
-  return serviceKeys.map(key => ({ slug: services[key].slug }));
-}
 
 export async function generateMetadata({ params }: Props) {
   const { lang, slug } = await params;
@@ -34,7 +29,7 @@ export default async function ServicePage({ params }: Props) {
   const position = serviceKeys.indexOf(key);
   const previous = serviceKeys.at(position - 1)!;
   const next = serviceKeys[(position + 1) % serviceKeys.length];
-  const photo = t.gallery.photos[[0, 5, 3][position]];
+  const photo = t.gallery.photos.find(item => item.key === key) ?? t.gallery.photos[[0, 5, 3][position]];
 
   return (
     <>
@@ -85,6 +80,18 @@ export default async function ServicePage({ params }: Props) {
                 </div>
               ))}
             </div>
+          </div>
+        </section>
+        <section className="direction-band">
+          <div className="wrap">
+            <p className="direction-band-label">{t.map.directions}</p>
+            <nav className="direction-links" aria-label={t.map.directions}>
+              {countryKeys.map(country => (
+                <a key={country} href={pagePath(lang, key, country)}>
+                  {t.map.countries[country].to}<ArrowUpRight size={16} />
+                </a>
+              ))}
+            </nav>
           </div>
         </section>
         <Contact lang={lang} current={key} />

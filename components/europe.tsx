@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { ArrowUpRight } from "lucide-react";
 import type { Dictionary } from "@/content";
 import { countryPaths } from "./europe-paths";
 
@@ -10,6 +11,7 @@ const countryKeys = Object.keys(countryPaths) as CountryKey[];
 
 type Point = { x: number; y: number };
 type MapContent = Dictionary["map"];
+type DirectionLink = { label: string; href: string };
 
 const cityGeo: Record<string, { country: CountryKey; lon: number; lat: number }> = {
   berlin: { country: "germany", lon: 13.405, lat: 52.52 },
@@ -43,7 +45,7 @@ function routeTo(city: string) {
   return `M${n(origin.x)} ${n(origin.y)} Q${n(controlX)} ${n(controlY)} ${n(target.x)} ${n(target.y)}`;
 }
 
-export function Europe({ content }: { content: MapContent }) {
+export function Europe({ content, links }: { content: MapContent; links?: Partial<Record<CountryKey, DirectionLink[]>> }) {
   const [selectedCountry, setSelectedCountry] = useState<CountryKey | null>(null);
   const [selectedCity, setSelectedCity] = useState<string | null>(null);
   const [hovered, setHovered] = useState<CountryKey | null>(null);
@@ -155,6 +157,13 @@ export function Europe({ content }: { content: MapContent }) {
             <p className="europe-hint">{content.hint}</p>
           )}
         </div>
+        {selectedCountry && links?.[selectedCountry] && (
+          <div className="europe-routes" role="group" aria-label={content.directions}>
+            {links[selectedCountry].map(link => (
+              <a key={link.href} href={link.href}>{link.label}<ArrowUpRight size={14} /></a>
+            ))}
+          </div>
+        )}
         {selectedCountry && (
           <div className="europe-cities" role="group" aria-label={content.cities}>
             {content.countries[selectedCountry].cities.map(city => (
