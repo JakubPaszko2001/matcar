@@ -37,8 +37,8 @@ const illustrations = [
     <rect x="8" y="28" width="48" height="28" rx="3" />
     <path d="M56 36h14l12 12v8H56Z" />
     <path d="M61 40h7l8 8H61Z" opacity=".55" />
-    <circle cx="22" cy="60" r="6" />
-    <circle cx="72" cy="60" r="6" />
+    <circle cx="22" cy="62" r="6" />
+    <circle cx="72" cy="62" r="6" />
     <path d="M94 8c-7 0-12 5-12 12 0 9 12 18 12 18s12-9 12-18c0-7-5-12-12-12Z" />
     <path d="M88 20l4 4 8-9" />
   </svg>,

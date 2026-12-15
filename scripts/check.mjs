@@ -110,7 +110,7 @@ try {
   await page.setViewportSize(mobile);
   await page.screenshot({path: ".preview/home-mobile.png", fullPage: true});
   await page.setViewportSize(desktop);
-  for (const name of ["premium", "sport", "scania"]) {
+  for (const name of ["sport", "scania"]) {
     await page.locator(".frames button").last().click();
     await page.locator(`picture.shown img[src="/images/${name}.webp"]`).waitFor();
     await shot(name);

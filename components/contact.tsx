@@ -1,6 +1,6 @@
-import { Mail, MapPin, Phone } from "lucide-react";
+import { Building2, Hash, Mail, MapPin, Phone } from "lucide-react";
 import { dictionary } from "@/content";
-import { contact } from "@/content/config";
+import { company, contact } from "@/content/config";
 import { serviceKeys, type ServiceKey } from "@/content/pages";
 import { Inquiry } from "./inquiry";
 import { Label } from "./label";
@@ -19,9 +19,11 @@ export function Contact({ lang, current }: { lang: string; current?: ServiceKey 
           <h2>{t.contact.title}<br /><span className="text-brand">{t.contact.accent}</span></h2>
           <p className="body-copy">{t.contact.description}</p>
           <address className="not-italic">
-            <a href={contact.tel}><Phone />{contact.phone}</a>
+            <p className="company"><Building2 />{company}</p>
+            <a className="phone" href={contact.tel}><Phone />{contact.phone}</a>
             <a href={`mailto:${contact.office}`}><Mail />{contact.office}</a>
             <p><MapPin />{contact.address}</p>
+            <p className="vat"><Hash />VAT: {contact.vat}</p>
           </address>
         </div>
         <Inquiry labels={t.contact} typeLabel={t.serviceType} choices={choices} current={current} />

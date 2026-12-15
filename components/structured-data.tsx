@@ -1,5 +1,5 @@
 import { dictionary } from "@/content";
-import { address, contact, site } from "@/content/config";
+import { address, company as companyName, contact, site } from "@/content/config";
 import { pagePath, serviceKeys, type ServiceKey } from "@/content/pages";
 
 export function StructuredData({ lang, service }: { lang: string; service?: ServiceKey }) {
@@ -23,7 +23,7 @@ export function StructuredData({ lang, service }: { lang: string; service?: Serv
     "@context": "https://schema.org",
     "@graph": [
       {
-        ...company, "@type": "Organization", name: "Matcar", url: site,
+        ...company, "@type": "Organization", name: "Matcar", legalName: companyName, vatID: contact.vat, url: site,
         telephone: contact.phone, email: contact.office,
         address: { "@type": "PostalAddress", ...address },
         image: site + "/images/matcar.jpg",

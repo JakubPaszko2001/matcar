@@ -28,7 +28,6 @@ export const pl = {
     next: "Następny kadr",
     frames: [
       { src: "scania", alt: "Autotransporter Matcar z samochodami o zachodzie słońca" },
-      { src: "premium", alt: "Scania Matcar i sportowe Lamborghini w słońcu" },
       { src: "sport", alt: "Czerwone samochody sportowe na górnym pokładzie autotransportera" },
     ],
   },

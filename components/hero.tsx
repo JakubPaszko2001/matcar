@@ -1,19 +1,43 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight } from "lucide-react";
 import type { Dictionary } from "@/content";
 
 export function Hero({ hero, children }: { hero: Dictionary["hero"]; children: ReactNode }) {
   const [selected, setSelected] = useState(0);
   const [display, setDisplay] = useState({ visible: 0, previous: -1 });
+  const selectedRef = useRef(0);
+  const displayRef = useRef({ visible: 0, previous: -1 });
   const touch = useRef({ x: 0, y: 0 });
   const frames = hero.frames;
+
+  useEffect(() => {
+    selectedRef.current = selected;
+  }, [selected]);
+
+  useEffect(() => {
+    displayRef.current = display;
+  }, [display]);
+
   function move(step: number) {
-    const next = (selected + frames.length + step) % frames.length;
+    const next = (selectedRef.current + frames.length + step) % frames.length;
+    selectedRef.current = next;
     setSelected(next);
-    if (display.previous === next) setDisplay({ visible: next, previous: display.visible });
+    const current = displayRef.current;
+    if (current.previous === next) {
+      const nextDisplay = { visible: next, previous: current.visible };
+      displayRef.current = nextDisplay;
+      setDisplay(nextDisplay);
+    }
   }
+
+  useEffect(() => {
+    if (frames.length < 2) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setTimeout(() => move(1), 7000);
+    return () => window.clearTimeout(timer);
+  }, [selected, frames.length]);
 
   return (
     <section id="start" className="hero relative isolate flex items-center overflow-hidden"
@@ -34,7 +58,11 @@ export function Hero({ hero, children }: { hero: Dictionary["hero"]; children: R
             <source type="image/webp" srcSet={`/images/${src}.webp`} />
             <img src={`/images/${src}.webp`} alt={alt} fetchPriority="high" width="1600" height="1200"
               onLoad={() => {
-                if (selected === i && display.visible !== i) setDisplay({ visible: i, previous: display.visible });
+                if (selectedRef.current === i && displayRef.current.visible !== i) {
+                  const nextDisplay = { visible: i, previous: displayRef.current.visible };
+                  displayRef.current = nextDisplay;
+                  setDisplay(nextDisplay);
+                }
               }} />
           </picture>
         ))}

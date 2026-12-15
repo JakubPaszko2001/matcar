@@ -127,22 +127,24 @@ h1 { font-size: clamp(54px, 5.8vw, 104px); }
   height: 2.95em;
   gap: .75em;
   padding-inline: 1.45em;
+  border: 1px solid transparent;
   border-radius: 99px;
   white-space: nowrap;
   line-height: 1;
 }
-.pill svg { width: 1.3em; height: 1.3em; stroke-width: 1.7; transition: transform .25s; }
+.pill svg { flex: none; width: 1.3em; height: 1.3em; stroke-width: 1.7; transition: transform .25s; }
 .primary { background: #00c4eb; color: #041420; }
 .primary:hover { background: #02d2f6; transform: translateY(-2px); }
 .primary:hover svg { transform: translateX(3px); }
 .mast .pill.primary { color: #ffffff; }
-.actions .pill { min-width: 12.8em; }
+.actions .pill { min-width: 12.8em; justify-content: flex-start; }
+.actions .pill > svg, .actions .pill .play { flex: none; width: 1.35em; height: 1.35em; }
 .mini { font-size: clamp(14px, 1.13vw, 20px); height: 2.55em; padding-inline: 1.25em; gap: .42em; }
 .mini svg { width: 1.06em; height: 1.06em; }
 .secondary { border: 1px solid #ffffff70; color: #f1f4f7; background: #080f181a; }
 .secondary:hover, .round:hover { border-color: var(--color-brand); color: var(--color-brand); background: #05101788; }
 .play { display: grid; place-items: center; width: 1.35em; height: 1.35em; border-radius: 50%; border: 1px solid #ffffff9c; }
-.play svg { width: .78em; height: .78em; margin-left: .12em; }
+.play svg { width: .78em; height: .78em; margin-left: 0; translate: 0.0138em 0; }
 .round {
   display: inline-grid;
   place-items: center;
